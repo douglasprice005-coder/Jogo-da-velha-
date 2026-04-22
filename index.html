@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Pro - Edição Especial</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-x: #38bdf8;
+            --accent-o: #f472b6;
+            --cell-bg: #334155;
+            --win-bg: #22c55e;
+            --banner-height: 60px;
+            
+            /* Cores para o Pop-up Premium */
+            --ad-accent: #f59e0b; /* Amarelo Âmbar/Dourado */
+            --ad-glow: rgba(245, 158, 11, 0.6);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding-top: calc(var(--banner-height) + 20px);
+            overflow-x: hidden;
+        }
+
+        /* --- Banner Superior --- */
+        .ad-banner {
+            position: fixed; top: 0; left: 0; width: 100%; height: var(--banner-height);
+            background: linear-gradient(90deg, #1e293b, #334155, #1e293b);
+            background-size: 200% 100%; animation: gradientMove 3s linear infinite;
+            display: flex; align-items: center; justify-content: center;
+            border-bottom: 2px solid var(--accent-x); z-index: 100; text-decoration: none;
+        }
+        @keyframes gradientMove { 0% { background-position: 100% 0%; } 100% { background-position: -100% 0%; } }
+        .ad-text { color: white; font-weight: bold; font-size: 0.9rem; letter-spacing: 1px; }
+
+        /* --- ESTILOS MODERNOS DO POP-UP DE PROPAGANDA --- */
+        #popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2000;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-card {
+            background: linear-gradient(135deg, var(--container-bg) 0%, #111827 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            
+            /* Efeito Glow Neon Pulsante */
+            border: 2px solid var(--ad-accent);
+            box-shadow: 0 0 15px var(--ad-glow);
+            animation: popupSpawn 0.5s ease-out forwards, neonPulse 2s infinite alternate;
+            
+            overflow: hidden; /* Para conter os brilhos internos */
+        }
+
+        /* Partículas de Brilho Internas */
+        .popup-card::before, .popup-card::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--ad-accent);
+            filter: blur(80px);
+            opacity: 0.2;
+            z-index: -1;
+        }
+        .popup-card::before { top: -50px; left: -50px; }
+        .popup-card::after { bottom: -50px; right: -50px; }
+
+        @keyframes popupSpawn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes neonPulse {
+            from { box-shadow: 0 0 10px var(--ad-glow); }
+            to { box-shadow: 0 0 25px var(--ad-glow), 0 0 35px rgba(245, 158, 11, 0.4); }
+        }
+
+        .popup-card h2 { 
+            color: var(--ad-accent); 
+            margin-bottom: 10px; 
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .popup-card .promo-tag {
+            background: var(--accent-o);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .popup-card p { margin-bottom: 30px; line-height: 1.6; color: #e2e8f0; font-size: 1rem; }
+
+        /* Botão CTA com Brilho Passante */
+        .popup-link {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--ad-accent), #f97316);
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .popup-link:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+        }
+
+        .popup-link::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 100%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .close-container {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Contador Visual */
+        #timer-visual {
+            position: relative;
+            width: 24px;
+            height: 24px;
+        }
+        
+        #timer-visual svg {
+            transform: rotate(-90deg);
+        }
+        
+        #timer-visual circle {
+            fill: none;
+            stroke-width: 3;
+        }
+        
+        #timer-visual .bg {
+            stroke: #334155;
+        }
+        
+        #timer-visual .progress {
+            stroke: var(--ad-accent);
+            stroke-dasharray: 66; /* PI * D = 3.14 * 21 */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        #close-btn {
+            background: none; border: 1px solid #94a3b8;
+            color: #94a3b8; padding: 6px 18px; border-radius: 50px;
+            cursor: pointer; display: none; /* Escondido inicialmente */
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        #close-btn:hover { background: #94a3b8; color: var(--bg-color); transform: scale(1.05); }
+
+        /* --- Jogo (Layout Mantido) --- */
+        h1 { margin-bottom: 10px; font-weight: 300; font-size: 2rem; letter-spacing: 2px;}
+        .board {
+            display: grid; grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px); gap: 10px;
+            background-color: var(--container-bg); padding: 10px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .cell {
+            width: 100%; height: 100%; background-color: var(--cell-bg);
+            border: none; border-radius: 8px; font-size: 3rem; font-weight: bold;
+            color: var(--text-color); cursor: pointer; transition: background 0.2s;
+        }
+        .cell:hover { background-color: #475569; }
+        .cell.x { color: var(--accent-x); text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+        .cell.o { color: var(--accent-o); text-shadow: 0 0 10px rgba(244, 114, 182, 0.5); }
+        .reset-btn { margin-top: 30px; padding: 12px 28px; background: var(--accent-x); border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: var(--bg-color); text-transform: uppercase; letter-spacing: 1px;}
+        .status { margin-bottom: 25px; font-size: 1.3rem; font-weight: bold; color: #a1a1aa;}
+
+        @media (max-width: 400px) {
+            .board { grid-template-columns: repeat(3, 85px); grid-template-rows: repeat(3, 85px); }
+            .cell { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="popup-overlay">
+        <div class="popup-card">
+            <span class="promo-tag">OFERTA EXCLUSIVA</span>
+            <h2>SUPER NOVIDADE! 🚀</h2>
+            <p>Desbloqueie recursos premium e jogue sem anúncios. Confira nossa oferta imperdível!</p>
+            <a href="https://meli.la/1SzmPCz" target="_blank" class="popup-link">APROVEITAR AGORA</a>
+            
+            <div class="close-container">
+                <div id="timer-visual">
+                    <svg width="24" height="24" viewBox="0 0 24 24">
+                        <circle class="bg" cx="12" cy="12" r="10.5"/>
+                        <circle class="progress" cx="12" cy="12" r="10.5" id="progress-circle"/>
+                    </svg>
+                </div>
+                <span id="timer-text">Aguarde <span id="countdown">5</span>s</span>
+                <button id="close-btn" onclick="closePopup()">Pular e Jogar</button>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://meli.la/1SzmPCz" target="_blank" class="ad-banner">
+        <div class="ad-text">OFERTA ESPECIAL: CLIQUE AQUI 🚀</div>
+    </a>
+
+    <h1># JOGO DA VELHA</h1>
+    <div class="status" id="status">Vez do Jogador: X</div>
+
+    <div class="board" id="board">
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">Reiniciar Jogo</button>
+
+    <script>
+        // Lógica do Pop-up, Contador Visual e Entrada Suave
+        let timeLeft = 5;
+        const countdownElement = document.getElementById('countdown');
+        const timerText = document.getElementById('timer-text');
+        const timerVisual = document.getElementById('timer-visual');
+        const closeBtn = document.getElementById('close-btn');
+        const overlay = document.getElementById('popup-overlay');
+        const progressCircle = document.getElementById('progress-circle');
+        
+        // Ativa a entrada suave após um pequeno delay
+        setTimeout(() => {
+            overlay.classList.add('active');
+        }, 300);
+
+        // Circunferência do círculo SVG (2 * PI * R) -> 2 * 3.14159 * 10.5 = ~66
+        const circumference = 66;
+
+        const timer = setInterval(() => {
+            timeLeft--;
+            
+            // Atualiza texto e círculo visual
+            if (timeLeft >= 0) {
+                countdownElement.innerText = timeLeft;
+                const offset = circumference - (timeLeft / 5) * circumference;
+                progressCircle.style.strokeDashoffset = offset;
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                timerText.style.display = 'none';
+                timerVisual.style.display = 'none';
+                closeBtn.style.display = 'inline-block';
+            }
+        }, 1000);
+
+        function closePopup() {
+            overlay.classList.remove('active');
+            // Remove do DOM após a animação de saída se desejar (opcional)
+            // setTimeout(() => overlay.style.display = 'none', 400);
+        }
+
+        // Lógica do Jogo (Simplificada, mantida)
+        const cells = document.querySelectorAll('.cell');
+        const statusElement = document.getElementById('status');
+        let currentPlayer = 'X';
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+
+        function handleCellClick(e) {
+            const idx = e.target.getAttribute('data-index');
+            if (gameState[idx] !== "" || !gameActive) return;
+            gameState[idx] = currentPlayer;
+            e.target.innerText = currentPlayer;
+            e.target.classList.add(currentPlayer.toLowerCase());
+            
+            if (checkWin()) {
+                statusElement.innerText = `Jogador ${currentPlayer} Venceu!`;
+                statusElement.style.color = currentPlayer === 'X' ? 'var(--accent-x)' : 'var(--accent-o)';
+                gameActive = false;
+            } else if (!gameState.includes("")) {
+                statusElement.innerText = "Empate!";
+                statusElement.style.color = '#a1a1aa';
+            } else {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                statusElement.innerText = `Vez do Jogador: ${currentPlayer}`;
+                statusElement.style.color = '#a1a1aa';
+            }
+        }
+
+        function checkWin() {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(comb => {
+                return comb.every(i => gameState[i] === currentPlayer);
+            });
+        }
+
+        document.getElementById('resetBtn').onclick = () => {
+            gameState.fill("");
+            gameActive = true; currentPlayer = 'X';
+            statusElement.innerText = "Vez do Jogador: X";
+            statusElement.style.color = '#a1a1aa';
+            cells.forEach(c => { c.innerText = ""; c.classList.remove('x', 'o'); });
+        };
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    </script>
+</body>
+</html>
